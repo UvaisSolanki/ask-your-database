@@ -20,9 +20,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: docker compose up -d --wait db
-      - run: uv run python -m evals.run --live --fresh --gate
+      - run: uv run python -m evals.run --live --fresh --gate --model "$AI_MODEL"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: recordings
-          path: evals/recordings.json
+          path: evals/recordings

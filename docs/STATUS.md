@@ -8,6 +8,7 @@
       needs the repository online and an `AI_API_KEY` secret)
 - [x] 6: retry and prompt examples measured and kept. Table selection measured and dropped.
 - [x] 7: web page
+- [x] Failover to paid backups through LLM Relay, with each backup scored on its own
 - [ ] 8: public demo. The production setup was tested locally over HTTPS. Not deployed: needs a
       server and a domain name.
 

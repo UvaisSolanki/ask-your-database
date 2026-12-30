@@ -60,16 +60,18 @@ Every query is treated as hostile, whoever wrote it.
 the same data as the reference, however the SQL is written. 18 questions were held out and never
 used to improve the prompt.
 
-| Questions | Easy | Medium | Hard | Should not answer | Total |
-|---|---|---|---|---|---|
-| Used for improving | 13/13 | 12/12 | 8/9 | 4/4 | 37/38 (97%) |
-| **Held out** | 5/5 | 6/6 | 4/5 | 2/2 | **17/18 (94%)** |
+| Model | Used for improving | Held out | Cost |
+|---|---|---|---|
+| **`gpt-oss-20b` on Groq (default)** | 37/38 (97%) | **17/18 (94%)** | Free plan |
+| `claude-haiku-5-5` | 38/38 (100%) | 18/18 (100%) | about $0.0002 a question |
+| `gpt-6-luna` | 38/38 (100%) | 17/18 (94%) | about $0.0002 a question |
 
-Measured in December 2026 with `gpt-oss-20b`. Without the retry and the prompt examples, the first row
-was 33/38 (87%). These are small sets, so treat the scores as rough. Chinook is also a well-known sample
-that the model has probably seen in training, so expect less on a private database.
+Measured in December 2026. The prompt was only improved with the default model, which scored 33/38 (87%)
+before the retry and the prompt examples. These are small sets, so treat the scores as rough: one question
+apart is no real difference. Chinook is also a well-known sample that the models have probably seen in
+training, so expect less on a private database.
 
-Both misses are the kind to watch for: valid SQL that ran and gave a wrong answer. Asked how many
+The default model's two misses are the kind to watch for: valid SQL that ran and gave a wrong answer. Asked how many
 customers never bought a jazz track, the app said 59, and the right answer is 27. That is why the
 SQL is always shown.
 
@@ -79,12 +81,18 @@ Run it yourself, free, from recorded model answers:
 uv run python -m evals.run
 ```
 
-CI does the same and fails if either score drops below [evals/gate.toml](evals/gate.toml). To ask the real
+Add `--model claude-haiku-5-5` for another model. CI runs the default one and fails if either score drops below [evals/gate.toml](evals/gate.toml). To ask the real
 model again, which takes about 20 minutes on a free plan:
 
 ```
 uv run --env-file .env python -m evals.run --live --fresh
 ```
+
+## Keep answering when a provider fails
+
+Point the app at [LLM Relay](https://github.com/UvaisSolanki/llm-relay) and set `AI_MODEL=sql`. The relay
+tries the free provider first and moves to a paid backup when it fails or its daily limit runs out. Give
+the app its own relay key with a small budget, so the relay stops it at that amount.
 
 ## Put it online
 

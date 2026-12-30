@@ -19,7 +19,9 @@
 | Server-sent events | WebSockets | Data only flows one way, and it is plain HTTP. |
 | Charts drawn with plain HTML and SVG | A chart library | Two chart types don't justify a dependency. |
 | Daily cap in a SQLite file | In memory | A restart must not reset the cap. |
-| `gpt-oss-20b` through one free provider | A route with paid fallbacks | It can never cost money. |
+| Failover between providers happens in LLM Relay | Handle several providers here | The relay already does it, with a budget per app. This app only knows one address. |
+| The default model is free. Paid backups are a setting | Paid backups on by default | Nobody should spend money by following the README. |
+| Score one fixed model at a time | Score through the failover route | If the model can change halfway, the score describes none of them. |
 
 ## Measured changes
 

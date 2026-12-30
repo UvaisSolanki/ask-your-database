@@ -87,7 +87,10 @@ def request_body(model: str, messages: Messages) -> dict:
 
 
 class AiClient:
-    """Any OpenAI-compatible server: a relay, or a provider directly."""
+    """Any OpenAI-compatible server: a relay, or a provider directly.
+
+    The timeout is long because a relay may try several providers before it answers.
+    """
 
     def __init__(self, http: httpx.AsyncClient, base_url: str, api_key: str, model: str):
         self.http = http
@@ -98,7 +101,7 @@ class AiClient:
     async def complete(self, messages: Messages) -> Draft:
         try:
             response = await self.http.post(
-                self.url, json=request_body(self.model, messages), headers=self.headers, timeout=30
+                self.url, json=request_body(self.model, messages), headers=self.headers, timeout=60
             )
             response.raise_for_status()
             return Draft.model_validate_json(response.json()["choices"][0]["message"]["content"])

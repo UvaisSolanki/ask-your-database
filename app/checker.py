@@ -16,14 +16,14 @@ MAX_SQL_CHARS = 5000
 ALLOWED_FUNCTIONS = frozenset(
     """
     and or not case if cast exists coalesce nullif greatest least any all array
-    count sum avg min max string_agg group_concat array_agg stddev stddev_pop stddev_samp variance
+    count sum avg min max string_agg group_concat array_agg stddev stddev_pop stddev_samp variance variance_pop logical_and logical_or
     percentile_cont percentile_disc mode corr
     row_number rank dense_rank percent_rank cume_dist ntile lag lead first_value last_value nth_value
-    abs ceil ceiling floor round trunc mod sqrt power pow sign ln exp
-    lower upper length char_length trim ltrim rtrim btrim substring substr left right concat concat_ws
+    abs ceil ceiling floor round trunc mod sqrt power pow sign ln log exp
+    lower upper length char_length trim ltrim rtrim btrim substring substr left right concat concat_ws reverse
     replace split_part initcap str_position strpos position starts_with
     extract date_part date_trunc timestamp_trunc to_char time_to_str to_date str_to_date date
-    current_date current_timestamp age make_date to_number
+    current_date current_timestamp age date_from_parts str_to_time to_number
     """.split()  # noqa: SIM905
 )
 

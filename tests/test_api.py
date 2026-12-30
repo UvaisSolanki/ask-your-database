@@ -101,6 +101,30 @@ def test_typed_sql(client):
         assert client.post("/api/sql", json={"sql": bad}).status_code == 400
 
 
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "make_date(2024, 1, 31)",
+        "to_timestamp('2024', 'YYYY')",
+        "to_char(max(invoice_date), 'YYYY-MM')",
+        "date_trunc('month', max(invoice_date))",
+        "max(invoice_date) - min(invoice_date)",
+        "bool_or(total > 1)",
+        "bool_and(total > 1)",
+        "var_pop(total)",
+        "log(100)",
+        "log(2, 8)",
+        "reverse('abc')",
+        "strpos('abc', 'b')",
+        "string_agg(DISTINCT billing_country, ', ')",
+    ],
+)
+def test_ordinary_functions_survive_the_checker(client, expression):
+    # The parser renames some functions, so a plain name in the list isn't proof that it works.
+    response = client.post("/api/sql", json={"sql": f"SELECT {expression} FROM invoice"})
+    assert response.status_code == 200, response.json()
+
+
 def test_a_slow_query_is_stopped(client):
     slow = (
         "SELECT count(*) FROM track a, track b, track c WHERE a.name < b.name AND b.name < c.name"

@@ -26,7 +26,6 @@ from app.pipeline import answer
 from evals.compare import same_result
 
 HERE = Path(__file__).parent
-RECORDINGS = HERE / "recordings.json"
 LOCAL_DATABASE = "postgresql://reader:reader@127.0.0.1:15433/chinook"
 DEFAULT_MODEL = "gpt-oss-20b"
 VARIANTS = {
@@ -55,13 +54,17 @@ def load_questions() -> list[dict]:
 
 
 class Recorder:
-    """Answers from recordings.json. The key covers the whole request, so changing the prompt,
+    """Answers from recordings/<model>.json. The key covers the whole request, so changing the prompt,
     model or settings means recording again: old answers can't be passed off as new ones."""
 
-    def __init__(self, model: str, live: AiClient | None = None, fresh: bool = False):
+    def __init__(
+        self, model: str, live: AiClient | None = None, fresh: bool = False, pause: float = 8
+    ):
         self.model = model
         self.live = live
-        text = RECORDINGS.read_text("utf8") if RECORDINGS.exists() and not fresh else "{}"
+        self.pause = pause
+        self.file = HERE / "recordings" / f"{model.replace('/', '_')}.json"
+        text = self.file.read_text("utf8") if self.file.exists() and not fresh else "{}"
         self.saved: dict[str, dict] = json.loads(text)
         self.calls = 0
 
@@ -72,7 +75,7 @@ class Recorder:
             if not self.live:
                 sys.exit("No recorded answer for this prompt. Run: python -m evals.run --live")
             self.saved[key] = (await self.ask_patiently(messages)).model_dump()
-            RECORDINGS.write_text(
+            self.file.write_text(
                 json.dumps(self.saved, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                 "utf8",
                 newline="\n",
@@ -85,7 +88,7 @@ class Recorder:
             try:
                 self.calls += 1
                 draft = await self.live.complete(messages)
-                await asyncio.sleep(8)
+                await asyncio.sleep(self.pause)
                 return draft
             except AiUnavailable as e:
                 if wait is None:
@@ -135,7 +138,11 @@ async def main() -> None:
     )
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--pause", type=float, default=8, help="seconds between live calls")
     parser.add_argument("--gate", action="store_true")
+    # Not taken from AI_MODEL: that may be a route that switches model when one fails, and a score
+    # only means something for one model.
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--split", choices=["dev", "held_out"])
     parser.add_argument("--variant", choices=VARIANTS, default=SHIPPED)
     args = parser.parse_args()
@@ -143,13 +150,13 @@ async def main() -> None:
         parser.error("--fresh needs --live")
 
     env = os.environ
-    model = env.get("AI_MODEL") or DEFAULT_MODEL
+    model = args.model
     pool = await connect(env.get("DATABASE_URL", LOCAL_DATABASE))
     schema = await read_schema(pool)
     questions = [q for q in load_questions() if args.split in (None, q["split"])]
     async with httpx.AsyncClient() as http:
         live = AiClient(http, env["AI_BASE_URL"], env["AI_API_KEY"], model) if args.live else None
-        recorder = Recorder(model, live, args.fresh)
+        recorder = Recorder(model, live, args.fresh, args.pause)
         scores = []
         for question in questions:
             s = await score(question, schema, pool, recorder.complete, VARIANTS[args.variant])
