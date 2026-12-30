@@ -2,6 +2,28 @@
 name: ask-your-database
 
 services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8100:8000"]
+    environment:
+      DATABASE_URL: postgresql://reader:${READER_PASSWORD:-reader}@db:5432/chinook
+      # localhost inside a container is the container itself, so reach the relay through the host.
+      AI_BASE_URL: ${DOCKER_AI_BASE_URL:-http://host.docker.internal:8000/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-oss-20b}
+      AI_CALLS_PER_DAY: ${AI_CALLS_PER_DAY:-80}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-10}
+      CAP_FILE: /srv/data/cap.db
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [appdata:/srv/data]
+    mem_limit: 512m
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      start_period: 20s
+
   db:
     image: postgres:17-alpine
     ports: ["127.0.0.1:15433:5432"]
@@ -12,8 +34,11 @@ services:
       - ./db/01-chinook.sql:/docker-entrypoint-initdb.d/01-chinook.sql:ro
       - ./db/02-reader.sql:/docker-entrypoint-initdb.d/02-reader.sql:ro
       - pgdata:/var/lib/postgresql/data
-    # A query that eats memory kills this container, not the machine.
-    mem_limit: 512m
+    # Limits each Postgres process to 100 MB of private memory. A query that builds a giant value
+    # then fails with "out of memory", instead of crashing the database for everyone.
+    # Set here and not with Docker's "ulimits", because Docker itself can't start with so little.
+    entrypoint: ["sh", "-c", "ulimit -d 102400 && exec docker-entrypoint.sh postgres"]
+    mem_limit: 768m
     healthcheck:
       # Over TCP: the temporary server that runs the setup scripts only listens on a socket.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "chinook"]
@@ -21,4 +46,5 @@ services:
       start_period: 30s
 
 volumes:
+  appdata:
   pgdata:
