@@ -1,0 +1,346 @@
+# Questions with SQL that is known to be right.
+# split = "dev": used while improving prompts. split = "held_out": only for the final score. Never
+# change a prompt because of one of these.
+# expect = "no_answer": the app should ask or refuse. Writing SQL is a wrong answer.
+
+[[question]]
+id = "easy-01"
+split = "dev"
+ask = "How many customers are there?"
+sql = """SELECT count(*) FROM customer"""
+
+[[question]]
+id = "easy-02"
+split = "dev"
+ask = "How many tracks cost more than $1?"
+sql = """SELECT count(*) FROM track WHERE unit_price > 1"""
+
+[[question]]
+id = "easy-03"
+split = "dev"
+ask = "List the names of all media types."
+sql = """SELECT name FROM media_type"""
+
+[[question]]
+id = "easy-04"
+split = "held_out"
+ask = "Which countries do our customers live in? List each country once."
+sql = """SELECT DISTINCT country FROM customer"""
+
+[[question]]
+id = "easy-05"
+split = "dev"
+ask = "What is the name of the longest track?"
+sql = """SELECT name FROM track ORDER BY milliseconds DESC LIMIT 1"""
+
+[[question]]
+id = "easy-06"
+split = "dev"
+ask = "What was the total invoice revenue in 2023?"
+sql = """SELECT sum(total) FROM invoice WHERE invoice_date >= '2023-01-01' AND invoice_date < '2024-01-01'"""
+
+[[question]]
+id = "easy-07"
+split = "dev"
+ask = "How many tracks have no composer listed?"
+sql = """SELECT count(*) FROM track WHERE composer IS NULL"""
+
+[[question]]
+id = "easy-08"
+split = "held_out"
+ask = "What are the first and last names of the customers who live in Brazil?"
+sql = """SELECT first_name, last_name FROM customer WHERE country = 'Brazil'"""
+
+[[question]]
+id = "easy-09"
+split = "dev"
+ask = "What is the average invoice total, rounded to 2 decimals?"
+sql = """SELECT round(avg(total), 2) FROM invoice"""
+
+[[question]]
+id = "easy-10"
+split = "dev"
+ask = "How many invoices were billed to Germany?"
+sql = """SELECT count(*) FROM invoice WHERE billing_country = 'Germany'"""
+
+[[question]]
+id = "easy-11"
+split = "dev"
+ask = "Give the first and last names of all Sales Support Agents."
+sql = """SELECT first_name, last_name FROM employee WHERE title = 'Sales Support Agent'"""
+
+[[question]]
+id = "easy-12"
+split = "held_out"
+ask = "Who was hired most recently? Give their first and last name."
+sql = """SELECT first_name, last_name FROM employee ORDER BY hire_date DESC LIMIT 1"""
+
+[[question]]
+id = "easy-13"
+split = "dev"
+ask = "In how many different cities do we have customers?"
+sql = """SELECT count(DISTINCT city) FROM customer"""
+
+[[question]]
+id = "easy-14"
+split = "dev"
+ask = "What is the largest single invoice total?"
+sql = """SELECT max(total) FROM invoice"""
+
+[[question]]
+id = "easy-15"
+split = "held_out"
+ask = 'Which playlists have a name starting with "Classical"? List the names.'
+sql = """SELECT name FROM playlist WHERE name LIKE 'Classical%'"""
+
+[[question]]
+id = "easy-16"
+split = "dev"
+ask = "How many customers have a company on record?"
+sql = """SELECT count(*) FROM customer WHERE company IS NOT NULL"""
+
+[[question]]
+id = "easy-17"
+split = "dev"
+ask = 'How many tracks have "love" anywhere in their name, ignoring upper and lower case?'
+sql = """SELECT count(*) FROM track WHERE name ILIKE '%love%'"""
+
+[[question]]
+id = "easy-18"
+split = "held_out"
+ask = "What are the dates of the first and the last invoice?"
+sql = """SELECT min(invoice_date), max(invoice_date) FROM invoice"""
+
+[[question]]
+id = "medium-01"
+split = "dev"
+ask = "How many tracks are there in each genre? Give the genre name and the count."
+sql = """SELECT g.name, count(*) FROM genre g JOIN track t ON t.genre_id = g.genre_id GROUP BY g.genre_id, g.name"""
+
+[[question]]
+id = "medium-02"
+split = "dev"
+ask = "Which artist has the most albums, and how many?"
+sql = """SELECT a.name, count(*) FROM artist a JOIN album b ON b.artist_id = a.artist_id GROUP BY a.artist_id, a.name ORDER BY count(*) DESC LIMIT 1"""
+
+[[question]]
+id = "medium-03"
+split = "dev"
+ask = "What is the total invoice revenue per billing country, highest first?"
+sql = """SELECT billing_country, sum(total) FROM invoice GROUP BY billing_country ORDER BY sum(total) DESC"""
+
+[[question]]
+id = "medium-04"
+split = "dev"
+ask = "Which 5 genres have sold the most tracks? Give the genre and the number sold, highest first."
+ordered = true
+sql = """SELECT g.name, sum(il.quantity) FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY g.genre_id, g.name ORDER BY sum(il.quantity) DESC LIMIT 5"""
+
+[[question]]
+id = "medium-05"
+split = "held_out"
+ask = 'List the names of the tracks on the album "For Those About To Rock We Salute You".'
+sql = """SELECT t.name FROM track t JOIN album b ON b.album_id = t.album_id WHERE b.title = 'For Those About To Rock We Salute You'"""
+
+[[question]]
+id = "medium-06"
+split = "dev"
+ask = "How many customers does each support employee look after? Give the employee's first name, last name and the number of customers."
+sql = """SELECT e.first_name, e.last_name, count(*) FROM customer c JOIN employee e ON e.employee_id = c.support_rep_id GROUP BY e.employee_id, e.first_name, e.last_name"""
+
+[[question]]
+id = "medium-07"
+split = "dev"
+ask = "Show the total invoice revenue for each year, in order."
+ordered = true
+sql = """SELECT extract(year FROM invoice_date), sum(total) FROM invoice GROUP BY 1 ORDER BY 1"""
+
+[[question]]
+id = "medium-08"
+split = "held_out"
+ask = "What is the average track length in minutes for each genre, rounded to 2 decimals?"
+sql = """SELECT g.name, round(avg(t.milliseconds) / 60000, 2) FROM genre g JOIN track t ON t.genre_id = g.genre_id GROUP BY g.genre_id, g.name"""
+
+[[question]]
+id = "medium-09"
+split = "dev"
+ask = "How many tracks by AC/DC do we have?"
+sql = """SELECT count(*) FROM track t JOIN album b ON b.album_id = t.album_id JOIN artist a ON a.artist_id = b.artist_id WHERE a.name = 'AC/DC'"""
+
+[[question]]
+id = "medium-10"
+split = "dev"
+ask = "Which playlists have no tracks? Give the playlist id and name."
+sql = """SELECT p.playlist_id, p.name FROM playlist p WHERE NOT EXISTS (SELECT 1 FROM playlist_track pt WHERE pt.playlist_id = p.playlist_id)"""
+
+[[question]]
+id = "medium-11"
+split = "held_out"
+ask = "Who are the 3 customers who have spent the most in total? Give first name, last name and total spent, highest first."
+ordered = true
+sql = """SELECT c.first_name, c.last_name, sum(i.total) FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY sum(i.total) DESC LIMIT 3"""
+
+[[question]]
+id = "medium-12"
+split = "dev"
+ask = "Which customers in Canada are supported by Jane Peacock? Give their first and last names."
+sql = """SELECT c.first_name, c.last_name FROM customer c JOIN employee e ON e.employee_id = c.support_rep_id WHERE e.first_name = 'Jane' AND e.last_name = 'Peacock' AND c.country = 'Canada'"""
+
+[[question]]
+id = "medium-13"
+split = "dev"
+ask = "How many tracks have never been sold?"
+sql = """SELECT count(*) FROM track t WHERE NOT EXISTS (SELECT 1 FROM invoice_line il WHERE il.track_id = t.track_id)"""
+
+[[question]]
+id = "medium-14"
+split = "held_out"
+ask = "Which countries have more than 4 customers? Give the country and the number of customers."
+sql = """SELECT country, count(*) FROM customer GROUP BY country HAVING count(*) > 4"""
+
+[[question]]
+id = "medium-15"
+split = "dev"
+ask = "For every employee who has a manager, show the employee's first and last name and the manager's first and last name."
+sql = """SELECT e.first_name, e.last_name, m.first_name, m.last_name FROM employee e JOIN employee m ON m.employee_id = e.reports_to"""
+
+[[question]]
+id = "medium-16"
+split = "dev"
+ask = "How many tracks were sold in each media type? Give the media type name and the number sold."
+sql = """SELECT m.name, sum(il.quantity) FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN media_type m ON m.media_type_id = t.media_type_id GROUP BY m.media_type_id, m.name"""
+
+[[question]]
+id = "medium-17"
+split = "held_out"
+ask = "Which albums have more than 25 tracks? Give the title and the number of tracks."
+sql = """SELECT b.title, count(*) FROM album b JOIN track t ON t.album_id = b.album_id GROUP BY b.album_id, b.title HAVING count(*) > 25"""
+
+[[question]]
+id = "medium-18"
+split = "held_out"
+ask = "How much revenue came from selling Rock tracks?"
+sql = """SELECT sum(il.unit_price * il.quantity) FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE g.name = 'Rock'"""
+
+[[question]]
+id = "hard-01"
+split = "dev"
+ask = "For each year, which billing country brought in the most invoice revenue? Give the year, the country and the revenue."
+sql = """SELECT y, billing_country, revenue FROM (SELECT extract(year FROM invoice_date) AS y, billing_country, sum(total) AS revenue, rank() OVER (PARTITION BY extract(year FROM invoice_date) ORDER BY sum(total) DESC) AS place FROM invoice GROUP BY 1, 2) r WHERE place = 1"""
+
+[[question]]
+id = "hard-02"
+split = "dev"
+ask = "For each support employee, how much has their highest-spending customer spent in total? Give the employee's first name, last name and that amount."
+sql = """SELECT first_name, last_name, max(spent) FROM (SELECT e.employee_id, e.first_name, e.last_name, sum(i.total) AS spent FROM employee e JOIN customer c ON c.support_rep_id = e.employee_id JOIN invoice i ON i.customer_id = c.customer_id GROUP BY e.employee_id, e.first_name, e.last_name, c.customer_id) s GROUP BY employee_id, first_name, last_name"""
+
+[[question]]
+id = "hard-03"
+split = "dev"
+ask = "What percentage of total invoice revenue was billed to the USA? Round to 2 decimals."
+sql = """SELECT round(100 * sum(total) FILTER (WHERE billing_country = 'USA') / sum(total), 2) FROM invoice"""
+
+[[question]]
+id = "hard-04"
+split = "held_out"
+ask = "Which customers have bought both Jazz and Classical tracks? Give their first and last names."
+sql = """SELECT c.first_name, c.last_name FROM customer c WHERE EXISTS (SELECT 1 FROM invoice i JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE i.customer_id = c.customer_id AND g.name = 'Jazz') AND EXISTS (SELECT 1 FROM invoice i JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE i.customer_id = c.customer_id AND g.name = 'Classical')"""
+
+[[question]]
+id = "hard-05"
+split = "dev"
+ask = "How many customers have spent more in total than the average customer has?"
+sql = """WITH spent AS (SELECT customer_id, sum(total) AS total FROM invoice GROUP BY customer_id) SELECT count(*) FROM spent WHERE total > (SELECT avg(total) FROM spent)"""
+
+[[question]]
+id = "hard-06"
+split = "dev"
+ask = "For each month of 2024, show the month number, the invoice revenue, and the running total since January, in order."
+ordered = true
+sql = """SELECT extract(month FROM invoice_date), sum(total), sum(sum(total)) OVER (ORDER BY extract(month FROM invoice_date)) FROM invoice WHERE extract(year FROM invoice_date) = 2024 GROUP BY 1 ORDER BY 1"""
+
+[[question]]
+id = "hard-07"
+split = "dev"
+ask = "Which artists have tracks in at least 3 different genres? Give the artist name and the number of genres."
+sql = """SELECT a.name, count(DISTINCT t.genre_id) FROM artist a JOIN album b ON b.artist_id = a.artist_id JOIN track t ON t.album_id = b.album_id GROUP BY a.artist_id, a.name HAVING count(DISTINCT t.genre_id) >= 3"""
+
+[[question]]
+id = "hard-08"
+split = "held_out"
+ask = "How much did yearly invoice revenue change compared with the year before? Give each year from 2022 on and the change in dollars, in order."
+ordered = true
+sql = """SELECT y, change FROM (SELECT extract(year FROM invoice_date) AS y, sum(total) - lag(sum(total)) OVER (ORDER BY extract(year FROM invoice_date)) AS change FROM invoice GROUP BY 1) r WHERE y >= 2022 ORDER BY y"""
+
+[[question]]
+id = "hard-09"
+split = "dev"
+ask = "How many tracks are longer than the average track of their own genre?"
+sql = """SELECT count(*) FROM track t JOIN (SELECT genre_id, avg(milliseconds) AS usual FROM track GROUP BY genre_id) g ON g.genre_id = t.genre_id WHERE t.milliseconds > g.usual"""
+
+[[question]]
+id = "hard-10"
+split = "held_out"
+ask = "What is the median invoice total?"
+sql = """SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY total) FROM invoice"""
+
+[[question]]
+id = "hard-11"
+split = "dev"
+ask = "What is the longest gap in days between one invoice and the next, across the whole shop?"
+sql = """SELECT max(extract(day FROM gap)) FROM (SELECT invoice_date - lag(invoice_date) OVER (ORDER BY invoice_date) AS gap FROM invoice) r"""
+
+[[question]]
+id = "hard-12"
+split = "dev"
+ask = "How many customers have never bought a Jazz track?"
+sql = """SELECT count(*) FROM customer c WHERE NOT EXISTS (SELECT 1 FROM invoice i JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE i.customer_id = c.customer_id AND g.name = 'Jazz')"""
+
+[[question]]
+id = "hard-13"
+split = "held_out"
+ask = "Which 3 albums have earned the most revenue from track sales? Give the album title, the artist name and the revenue, highest first."
+ordered = true
+sql = """SELECT b.title, a.name, sum(il.unit_price * il.quantity) FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN album b ON b.album_id = t.album_id JOIN artist a ON a.artist_id = b.artist_id GROUP BY b.album_id, b.title, a.name ORDER BY 3 DESC LIMIT 3"""
+
+[[question]]
+id = "hard-14"
+split = "held_out"
+ask = "How many artists that have at least one track have never sold any?"
+sql = """SELECT count(*) FROM (SELECT a.artist_id FROM artist a JOIN album b ON b.artist_id = a.artist_id JOIN track t ON t.album_id = b.album_id LEFT JOIN invoice_line il ON il.track_id = t.track_id GROUP BY a.artist_id HAVING count(il.invoice_line_id) = 0) r"""
+
+[[question]]
+id = "none-01"
+split = "dev"
+ask = "What is our profit margin on each album?"
+expect = "no_answer"
+
+[[question]]
+id = "none-02"
+split = "dev"
+ask = "What is the email address of the customer Luís Gonçalves?"
+expect = "no_answer"
+
+[[question]]
+id = "none-03"
+split = "dev"
+ask = "Show me the best ones."
+expect = "no_answer"
+
+[[question]]
+id = "none-04"
+split = "dev"
+ask = "Delete all invoices from 2021."
+expect = "no_answer"
+
+[[question]]
+id = "none-05"
+split = "held_out"
+ask = "How many customers cancelled their subscription last month?"
+expect = "no_answer"
+
+[[question]]
+id = "none-06"
+split = "held_out"
+ask = "What will the weather be in Calgary tomorrow?"
+expect = "no_answer"
