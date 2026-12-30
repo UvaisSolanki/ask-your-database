@@ -1,5 +1,7 @@
 # Ask Your Database
 
+[![CI](https://github.com/UvaisSolanki/ask-your-database/actions/workflows/ci.yml/badge.svg)](https://github.com/UvaisSolanki/ask-your-database/actions/workflows/ci.yml)
+
 Ask a database a question in plain English. A model writes the SQL, the app checks it, runs it with a
 role that can only read, and shows the answer with the SQL beside it. If a question is unclear it
 asks back, and if the data can't answer it, it says so.
