@@ -1,0 +1,24 @@
+# Local development. Every port is bound to 127.0.0.1, so nothing is reachable from the network.
+name: ask-your-database
+
+services:
+  db:
+    image: postgres:17-alpine
+    ports: ["127.0.0.1:15433:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      READER_PASSWORD: ${READER_PASSWORD:-reader}
+    volumes:
+      - ./db/01-chinook.sql:/docker-entrypoint-initdb.d/01-chinook.sql:ro
+      - ./db/02-reader.sql:/docker-entrypoint-initdb.d/02-reader.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    # A query that eats memory kills this container, not the machine.
+    mem_limit: 512m
+    healthcheck:
+      # Over TCP: the temporary server that runs the setup scripts only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "chinook"]
+      interval: 2s
+      start_period: 30s
+
+volumes:
+  pgdata:

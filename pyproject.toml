@@ -1,0 +1,28 @@
+[project]
+name = "ask-your-database"
+version = "0.1.0"
+description = "Ask a database questions in plain English, and see the SQL behind each answer"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "fastapi>=0.170.5",
+    "httpx>=0.29.0",
+    "sqlglot>=30.41.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
