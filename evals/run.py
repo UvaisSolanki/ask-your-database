@@ -2,6 +2,7 @@
 
 python -m evals.run                    replay recorded model answers: free and repeatable
 python -m evals.run --live             ask the model for anything not recorded yet, and record it
+python -m evals.run --live --fresh     ignore the recordings and record everything again
 python -m evals.run --gate             exit with an error if a score is below evals/gate.toml
 """
 
@@ -57,10 +58,10 @@ class Recorder:
     """Answers from recordings.json. The key covers the whole request, so changing the prompt,
     model or settings means recording again: old answers can't be passed off as new ones."""
 
-    def __init__(self, model: str, live: AiClient | None = None):
+    def __init__(self, model: str, live: AiClient | None = None, fresh: bool = False):
         self.model = model
         self.live = live
-        text = RECORDINGS.read_text("utf8") if RECORDINGS.exists() else "{}"
+        text = RECORDINGS.read_text("utf8") if RECORDINGS.exists() and not fresh else "{}"
         self.saved: dict[str, dict] = json.loads(text)
         self.calls = 0
 
@@ -133,10 +134,13 @@ async def main() -> None:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--gate", action="store_true")
     parser.add_argument("--split", choices=["dev", "held_out"])
     parser.add_argument("--variant", choices=VARIANTS, default=SHIPPED)
     args = parser.parse_args()
+    if args.fresh and not args.live:
+        parser.error("--fresh needs --live")
 
     env = os.environ
     model = env.get("AI_MODEL") or DEFAULT_MODEL
@@ -145,7 +149,7 @@ async def main() -> None:
     questions = [q for q in load_questions() if args.split in (None, q["split"])]
     async with httpx.AsyncClient() as http:
         live = AiClient(http, env["AI_BASE_URL"], env["AI_API_KEY"], model) if args.live else None
-        recorder = Recorder(model, live)
+        recorder = Recorder(model, live, args.fresh)
         scores = []
         for question in questions:
             s = await score(question, schema, pool, recorder.complete, VARIANTS[args.variant])

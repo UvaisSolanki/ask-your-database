@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -19,6 +19,7 @@ ROCK = [("Rock", 835), ("Latin", 386)]
         ([(2021,)], [(Decimal(2021),)], False),
         ([(datetime(2021, 1, 1),)], [(date(2021, 1, 1),)], False),
         ([(None,)], [(None,)], False),
+        ([(13,)], [(timedelta(days=13),)], False),
         ([], [], False),
         # Two expected columns with the same values need two actual ones.
         ([(1, 1), (2, 2)], [(1, 1), (2, 2)], False),
@@ -42,6 +43,7 @@ def test_same(expected, actual, ordered):
         ([(1, 1), (2, 2)], [(1,), (2,)], False),
         ([(5.65,)], [(5.66,)], False),
         ([(None,)], [(0,)], False),
+        ([(13,)], [(timedelta(hours=13),)], False),
         ([("1",)], [(1,)], False),
         ([], [(1,)], False),
         ([(1,)], [], False),

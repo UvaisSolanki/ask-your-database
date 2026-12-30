@@ -1,0 +1,497 @@
+{
+ "001c6b6d2e44011c9bad": {
+  "action": "answer",
+  "message": "Shows each month’s revenue and the cumulative revenue up to that month for 2024.",
+  "sql": "SELECT\n  EXTRACT(MONTH FROM invoice_date)::int AS month_number,\n  SUM(total) AS month_revenue,\n  SUM(SUM(total)) OVER (ORDER BY EXTRACT(MONTH FROM invoice_date)) AS running_total\nFROM invoice\nWHERE EXTRACT(YEAR FROM invoice_date) = 2024\nGROUP BY month_number\nORDER BY month_number;"
+ },
+ "026f0fd838db0fcc9355": {
+  "action": "answer",
+  "message": "Shows the top 5 genres by total tracks sold, ordered from highest to lowest.",
+  "sql": "SELECT g.name AS genre, SUM(il.quantity) AS tracks_sold\nFROM invoice_line il\nJOIN track t ON t.track_id = il.track_id\nJOIN genre g ON g.genre_id = t.genre_id\nGROUP BY g.name\nORDER BY tracks_sold DESC\nLIMIT 5"
+ },
+ "03e557cc0d1060dccfb4": {
+  "action": "answer",
+  "message": "Shows all media type names.",
+  "sql": "SELECT name FROM media_type"
+ },
+ "046e3ed888a7c8320608": {
+  "action": "answer",
+  "message": "Customers in Canada whose support representative is Jane Peacock.",
+  "sql": "SELECT c.first_name, c.last_name\nFROM customer c\nJOIN employee e ON c.support_rep_id = e.employee_id\nWHERE e.first_name = 'Jane' AND e.last_name = 'Peacock' AND c.country = 'Canada';"
+ },
+ "098eb518728d0c94be09": {
+  "action": "answer",
+  "message": "Shows the artist with the most albums and the count of their albums.",
+  "sql": "SELECT a.name AS artist_name, COUNT(al.album_id) AS album_count\nFROM artist a\nJOIN album al ON a.artist_id = al.artist_id\nGROUP BY a.artist_id, a.name\nORDER BY album_count DESC\nLIMIT 1;"
+ },
+ "0cda4c6ee3547d0e1234": {
+  "action": "answer",
+  "message": "Shows the invoice with the highest total amount.",
+  "sql": "SELECT invoice_id, total FROM invoice ORDER BY total DESC LIMIT 1;"
+ },
+ "0e7f27191a62e347c532": {
+  "action": "answer",
+  "message": "Shows the average track length in minutes for each genre, rounded to two decimals.",
+  "sql": "SELECT g.name AS genre, ROUND(AVG(t.milliseconds) / 60000.0, 2) AS avg_minutes FROM track t JOIN genre g ON t.genre_id = g.genre_id GROUP BY g.name"
+ },
+ "0efff1b9e424dae392be": {
+  "action": "answer",
+  "message": "Shows the earliest and latest invoice dates.",
+  "sql": "SELECT MIN(invoice_date) AS first_invoice_date, MAX(invoice_date) AS last_invoice_date FROM invoice;"
+ },
+ "109acd3473154efff6df": {
+  "action": "answer",
+  "message": "Shows the total revenue from all invoices issued in 2023.",
+  "sql": "SELECT SUM(total) AS total_revenue_2023 FROM invoice WHERE EXTRACT(YEAR FROM invoice_date) = 2023;"
+ },
+ "190719fd02c82593cd5f": {
+  "action": "answer",
+  "message": "Shows the number of tracks that have never appeared in any invoice line.",
+  "sql": "SELECT COUNT(*) AS tracks_never_sold FROM track t LEFT JOIN invoice_line il ON t.track_id = il.track_id WHERE il.invoice_line_id IS NULL"
+ },
+ "19e7417e5f0ecbb1a76d": {
+  "action": "answer",
+  "message": "Shows total invoice revenue per billing country, ordered from highest to lowest.",
+  "sql": "SELECT billing_country, SUM(total) AS total_revenue\nFROM invoice\nGROUP BY billing_country\nORDER BY total_revenue DESC;"
+ },
+ "1a90afb5515c5ee68f9b": {
+  "action": "answer",
+  "message": "Shows the names of all media types.",
+  "sql": "SELECT name FROM media_type;"
+ },
+ "1b21b5e9fd2a62aaad09": {
+  "action": "answer",
+  "message": "Playlists that have no tracks.",
+  "sql": "SELECT p.playlist_id, p.name FROM playlist p LEFT JOIN playlist_track pt ON p.playlist_id = pt.playlist_id WHERE pt.track_id IS NULL"
+ },
+ "1b634f720f29012ab44e": {
+  "action": "answer",
+  "message": "Shows the number of invoices billed to Germany.",
+  "sql": "SELECT COUNT(*) AS invoice_count FROM invoice WHERE billing_country = 'Germany';"
+ },
+ "25fabb022acdb1cf6df6": {
+  "action": "answer",
+  "message": "Shows the percentage of total invoice revenue billed to the USA, rounded to two decimals.",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN billing_country = 'USA' THEN total ELSE 0 END) / SUM(total), 2) AS usa_revenue_percentage FROM invoice;"
+ },
+ "262c6139a77ba7b1b88f": {
+  "action": "answer",
+  "message": "Shows the total number of customers.",
+  "sql": "SELECT COUNT(*) AS customer_count FROM customer"
+ },
+ "2675efcb4d11c12efefe": {
+  "action": "answer",
+  "message": "Shows the number of tracks for each genre.",
+  "sql": "SELECT g.name AS genre, COUNT(t.track_id) AS track_count FROM genre g JOIN track t ON t.genre_id = g.genre_id GROUP BY g.name"
+ },
+ "26d19cb669fddc3206e7": {
+  "action": "answer",
+  "message": "Shows the number of artists who have tracks but no sales.",
+  "sql": "SELECT COUNT(DISTINCT a.artist_id) AS artist_count\nFROM artist a\nJOIN album al ON al.artist_id = a.artist_id\nJOIN track t ON t.album_id = al.album_id\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM invoice_line il\n  JOIN track t2 ON t2.track_id = il.track_id\n  WHERE t2.artist_id = a.artist_id\n)"
+ },
+ "2cde16d73201d0d96970": {
+  "action": "answer",
+  "message": "Shows the total revenue from all invoices issued in 2023.",
+  "sql": "SELECT SUM(total) AS total_revenue_2023 FROM invoice WHERE EXTRACT(YEAR FROM invoice_date) = 2023;"
+ },
+ "2dd55f8762859f198238": {
+  "action": "answer",
+  "message": "Shows the year, billing country, and total revenue for the country that earned the most in each year.",
+  "sql": "SELECT year, country, revenue FROM (\n  SELECT EXTRACT(YEAR FROM invoice_date) AS year,\n         billing_country AS country,\n         SUM(total) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY EXTRACT(YEAR FROM invoice_date) ORDER BY SUM(total) DESC) AS rn\n  FROM invoice\n  GROUP BY year, country\n) sub WHERE rn = 1\nORDER BY year;"
+ },
+ "2f600682b57d8e7a9520": {
+  "action": "answer",
+  "message": "The longest track is the one with the greatest duration in milliseconds.",
+  "sql": "SELECT name FROM track ORDER BY milliseconds DESC LIMIT 1;"
+ },
+ "3000d9c7b226222b1d48": {
+  "action": "answer",
+  "message": "Shows each support employee’s first and last name with the total amount spent by their highest‑spending customer.",
+  "sql": "SELECT e.first_name, e.last_name, max_totals.total_spent\nFROM employee e\nJOIN (\n  SELECT c.support_rep_id, SUM(i.total) AS total_spent\n  FROM customer c\n  JOIN invoice i ON c.customer_id = i.customer_id\n  GROUP BY c.support_rep_id\n) AS max_totals ON e.employee_id = max_totals.support_rep_id\nGROUP BY e.first_name, e.last_name, max_totals.total_spent\nORDER BY e.last_name, e.first_name;"
+ },
+ "31eb2204f22a06115486": {
+  "action": "answer",
+  "message": "Shows the number of tracks by AC/DC.",
+  "sql": "SELECT COUNT(*) AS track_count FROM track t JOIN album a ON a.album_id = t.album_id JOIN artist ar ON ar.artist_id = a.artist_id WHERE ar.name = 'AC/DC';"
+ },
+ "327f6af29b250ffc7b1c": {
+  "action": "answer",
+  "message": "Shows the maximum number of days between any two consecutive invoices.",
+  "sql": "SELECT MAX(invoice_date - LAG(invoice_date) OVER (ORDER BY invoice_date)) AS max_gap_days\nFROM invoice;"
+ },
+ "3cdf3fd813c05e90b7b1": {
+  "action": "answer",
+  "message": "Shows the number of tracks priced over $1.",
+  "sql": "SELECT COUNT(*) AS tracks_over_one_dollar FROM track WHERE unit_price > 1;"
+ },
+ "3d3ff51960e0d7c6c4f3": {
+  "action": "answer",
+  "message": "Shows the number of customers that have a company name recorded.",
+  "sql": "SELECT COUNT(*) AS customer_count FROM customer WHERE company IS NOT NULL AND company <> '';"
+ },
+ "4592f9eafa7183ac1d19": {
+  "action": "answer",
+  "message": "Shows the number of tracks whose name contains the word \"love\" (case‑insensitive).",
+  "sql": "SELECT COUNT(*) AS love_track_count FROM track WHERE name ILIKE '%love%';"
+ },
+ "4715dc797b0ba545d9a5": {
+  "action": "answer",
+  "message": "Shows the number of tracks priced over $1.",
+  "sql": "SELECT COUNT(*) AS tracks_over_one_dollar FROM track WHERE unit_price > 1"
+ },
+ "489ae24fe3e6c81599d0": {
+  "action": "answer",
+  "message": "Shows the total number of tracks sold for each media type.",
+  "sql": "SELECT mt.name AS media_type_name, SUM(il.quantity) AS tracks_sold\nFROM invoice_line il\nJOIN track t ON il.track_id = t.track_id\nJOIN media_type mt ON t.media_type_id = mt.media_type_id\nGROUP BY mt.name\nORDER BY tracks_sold DESC;"
+ },
+ "55a47b84d3422a285643": {
+  "action": "answer",
+  "message": "Shows the number of customers whose total spending exceeds the average customer spending.",
+  "sql": "SELECT COUNT(*) AS num_customers_above_average FROM (\n  SELECT customer_id, SUM(total) AS total_spent\n  FROM invoice\n  GROUP BY customer_id\n) AS cust_totals\nWHERE total_spent > (\n  SELECT AVG(total_spent) FROM (\n    SELECT customer_id, SUM(total) AS total_spent\n    FROM invoice\n    GROUP BY customer_id\n  ) AS avg_totals\n)"
+ },
+ "561ca4eb7c81ad4f1149": {
+  "action": "refuse",
+  "message": "The database does not contain cost or profit information for albums, so I cannot calculate profit margins.",
+  "sql": ""
+ },
+ "584b3192e288bfd0b194": {
+  "action": "answer",
+  "message": "Shows the percentage of total invoice revenue billed to the USA, rounded to two decimals.",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN billing_country = 'USA' THEN total ELSE 0 END) / SUM(total), 2) AS percentage_usa FROM invoice;"
+ },
+ "5da5726b3f00631f1e69": {
+  "action": "clarify",
+  "message": "Which \"best ones\" would you like to see? For example, top-selling tracks, highest revenue albums, or something else?",
+  "sql": ""
+ },
+ "5fae140529f0a1b99019": {
+  "action": "answer",
+  "message": "Shows the number of distinct cities where customers reside.",
+  "sql": "SELECT COUNT(DISTINCT city) AS city_count FROM customer"
+ },
+ "5fdb77bca0dd59a03e4c": {
+  "action": "answer",
+  "message": "Playlists that have no tracks.",
+  "sql": "SELECT p.playlist_id, p.name\nFROM playlist p\nLEFT JOIN playlist_track pt ON p.playlist_id = pt.playlist_id\nWHERE pt.track_id IS NULL;"
+ },
+ "65294c4b9ad10ef7e052": {
+  "action": "answer",
+  "message": "Shows the artist with the most albums and the count.",
+  "sql": "SELECT a.artist_id, ar.name, COUNT(*) AS album_count\nFROM album a\nJOIN artist ar ON a.artist_id = ar.artist_id\nGROUP BY a.artist_id, ar.name\nORDER BY album_count DESC\nLIMIT 1;"
+ },
+ "659d36901d689631423c": {
+  "action": "answer",
+  "message": "The median invoice total is the 50th percentile of the invoice totals.",
+  "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY total) AS median_total FROM invoice;"
+ },
+ "66c982ab60954aa8ea38": {
+  "action": "answer",
+  "message": "Shows the first and last names of all employees whose title is 'Sales Support Agent'.",
+  "sql": "SELECT e.first_name, e.last_name FROM employee e WHERE e.title = 'Sales Support Agent';"
+ },
+ "6a74e6b0a644648e693d": {
+  "action": "answer",
+  "message": "Shows each artist who has tracks in at least three different genres, along with the number of distinct genres.",
+  "sql": "SELECT a.name AS artist_name, COUNT(DISTINCT t.genre_id) AS genre_count\nFROM artist a\nJOIN album al ON al.artist_id = a.artist_id\nJOIN track t ON t.album_id = al.album_id\nGROUP BY a.name\nHAVING COUNT(DISTINCT t.genre_id) >= 3;"
+ },
+ "6b4ae85f82458553580f": {
+  "action": "answer",
+  "message": "Shows total revenue per billing country, ordered from highest to lowest.",
+  "sql": "SELECT billing_country, SUM(total) AS revenue FROM invoice GROUP BY billing_country ORDER BY revenue DESC"
+ },
+ "6b932658803af137b1fb": {
+  "action": "answer",
+  "message": "Shows each month of 2024 with its revenue and the cumulative revenue up to that month.",
+  "sql": "SELECT\n  EXTRACT(MONTH FROM i.invoice_date)::int AS month_number,\n  SUM(i.total) AS month_revenue,\n  SUM(SUM(i.total)) OVER (ORDER BY EXTRACT(MONTH FROM i.invoice_date)) AS running_total\nFROM invoice i\nWHERE i.invoice_date >= '2024-01-01' AND i.invoice_date < '2025-01-01'\nGROUP BY EXTRACT(MONTH FROM i.invoice_date)\nORDER BY month_number;"
+ },
+ "6c785dba1245aa252435": {
+  "action": "answer",
+  "message": "Shows the first and last names of customers whose country is Brazil.",
+  "sql": "SELECT c.first_name, c.last_name FROM customer c WHERE c.country = 'Brazil';"
+ },
+ "6d6a544b167c6104f0d0": {
+  "action": "answer",
+  "message": "Playlists whose names start with 'Classical'",
+  "sql": "SELECT name FROM playlist WHERE name ILIKE 'Classical%'"
+ },
+ "729783507dbadb9f633a": {
+  "action": "answer",
+  "message": "Shows the average invoice total rounded to two decimals.",
+  "sql": "SELECT ROUND(AVG(total), 2) AS average_invoice_total FROM invoice;"
+ },
+ "73c4bbbd56a661ba7dfe": {
+  "action": "answer",
+  "message": "Shows the most recently hired employee's first and last name.",
+  "sql": "SELECT e.first_name, e.last_name FROM employee e ORDER BY e.hire_date DESC LIMIT 1"
+ },
+ "756bc21dd09421204566": {
+  "action": "answer",
+  "message": "Shows the maximum number of days between any two consecutive invoices.",
+  "sql": "SELECT MAX(gap) AS max_gap_days\nFROM (\n  SELECT invoice_date - LAG(invoice_date) OVER (ORDER BY invoice_date) AS gap\n  FROM invoice\n) AS sub;"
+ },
+ "7709597b9ef2e0eb67c7": {
+  "action": "answer",
+  "message": "Shows the first and last names of Canadian customers whose support representative is Jane Peacock.",
+  "sql": "SELECT c.first_name, c.last_name\nFROM customer c\nJOIN employee e ON c.support_rep_id = e.employee_id\nWHERE c.country = 'Canada'\n  AND e.first_name = 'Jane'\n  AND e.last_name = 'Peacock';"
+ },
+ "7762378f9d191b0ebfec": {
+  "action": "clarify",
+  "message": "Do you want the weather forecast for Calgary tomorrow from a specific source or just a general prediction?",
+  "sql": ""
+ },
+ "777bc740cbfe040cd5de": {
+  "action": "answer",
+  "message": "Shows the number of customers who have never purchased a track in the Jazz genre.",
+  "sql": "SELECT COUNT(*) AS jazzless_customers\nFROM customer c\nLEFT JOIN invoice i ON c.customer_id = i.customer_id\nLEFT JOIN invoice_line il ON i.invoice_id = il.invoice_id\nLEFT JOIN track t ON il.track_id = t.track_id\nLEFT JOIN genre g ON t.genre_id = g.genre_id\nWHERE g.name <> 'Jazz' OR g.name IS NULL\nGROUP BY c.customer_id\nHAVING COUNT(DISTINCT il.invoice_line_id) = 0\nLIMIT 1;"
+ },
+ "7cdef43df46f7ba12cc9": {
+  "action": "answer",
+  "message": "Shows each employee with a manager and their names.",
+  "sql": "SELECT e.first_name AS employee_first, e.last_name AS employee_last, m.first_name AS manager_first, m.last_name AS manager_last FROM employee e JOIN employee m ON e.reports_to = m.employee_id"
+ },
+ "7d8c0f3f1178812a3b26": {
+  "action": "answer",
+  "message": "Shows the number of invoices billed to Germany.",
+  "sql": "SELECT COUNT(*) AS invoice_count FROM invoice WHERE billing_country = 'Germany';"
+ },
+ "7fec2c26b553befd161d": {
+  "action": "refuse",
+  "message": "The request is to delete data, which is not allowed by the policy. I can only provide SELECT queries.",
+  "sql": ""
+ },
+ "80793be6626b54dd9abf": {
+  "action": "answer",
+  "message": "Shows the five genres with the highest total number of tracks sold, ordered from most to least.",
+  "sql": "SELECT g.name AS genre, SUM(il.quantity) AS tracks_sold\nFROM invoice_line il\nJOIN track t ON il.track_id = t.track_id\nJOIN genre g ON t.genre_id = g.genre_id\nGROUP BY g.name\nORDER BY tracks_sold DESC\nLIMIT 5;"
+ },
+ "82bf828863518e3b0c66": {
+  "action": "answer",
+  "message": "Shows each year from 2022 onward and the dollar change in revenue compared to the previous year.",
+  "sql": "SELECT\n  year,\n  revenue,\n  revenue - LAG(revenue) OVER (ORDER BY year) AS change_from_prev_year\nFROM (\n  SELECT\n    EXTRACT(YEAR FROM invoice_date)::int AS year,\n    SUM(total) AS revenue\n  FROM invoice\n  GROUP BY year\n) yearly\nWHERE year >= 2022\nORDER BY year;"
+ },
+ "89cde6ea2ccc87de14e4": {
+  "action": "answer",
+  "message": "Shows each artist who has tracks in at least three different genres, along with the count of those genres.",
+  "sql": "SELECT a.name AS artist_name, COUNT(DISTINCT t.genre_id) AS genre_count\nFROM artist a\nJOIN album al ON al.artist_id = a.artist_id\nJOIN track t ON t.album_id = al.album_id\nGROUP BY a.artist_id, a.name\nHAVING COUNT(DISTINCT t.genre_id) >= 3"
+ },
+ "8b91b4f44994d8ebc636": {
+  "action": "answer",
+  "message": "Shows the number of tracks per genre.",
+  "sql": "SELECT g.name AS genre_name, COUNT(t.track_id) AS track_count\nFROM genre g\nJOIN track t ON g.genre_id = t.genre_id\nGROUP BY g.name\nORDER BY track_count DESC;"
+ },
+ "913b84c9a06ae9415ebe": {
+  "action": "answer",
+  "message": "Shows the number of tracks whose length exceeds the average length of tracks within their genre.",
+  "sql": "SELECT COUNT(*) AS num_tracks\nFROM track t\nWHERE t.milliseconds > (\n    SELECT AVG(milliseconds)\n    FROM track\n    WHERE genre_id = t.genre_id\n);"
+ },
+ "929221fdf14d5e68f766": {
+  "action": "answer",
+  "message": "Shows each month’s revenue and the cumulative revenue up to that month for 2024.",
+  "sql": "SELECT\n  EXTRACT(MONTH FROM invoice_date)::int AS month_number,\n  SUM(total) AS month_revenue,\n  SUM(SUM(total)) OVER (ORDER BY EXTRACT(MONTH FROM invoice_date)) AS running_total\nFROM invoice\nWHERE EXTRACT(YEAR FROM invoice_date) = 2024\nGROUP BY EXTRACT(MONTH FROM invoice_date)\nORDER BY month_number;"
+ },
+ "94100b650153b9ff5061": {
+  "action": "answer",
+  "message": "Shows the total invoice revenue for each year, ordered chronologically.",
+  "sql": "SELECT EXTRACT(YEAR FROM invoice_date) AS year, SUM(total) AS total_revenue\nFROM invoice\nGROUP BY year\nORDER BY year;"
+ },
+ "95171d970719584e11bf": {
+  "action": "answer",
+  "message": "Shows the total number of customers.",
+  "sql": "SELECT COUNT(*) AS total_customers FROM customer;"
+ },
+ "96d285092e69899e2681": {
+  "action": "answer",
+  "message": "Shows the number of tracks without a composer.",
+  "sql": "SELECT COUNT(*) AS tracks_without_composer FROM track WHERE composer IS NULL"
+ },
+ "97b32a91a1b5cdc62ba5": {
+  "action": "answer",
+  "message": "Shows total revenue per year in ascending order.",
+  "sql": "SELECT EXTRACT(YEAR FROM invoice_date) AS year, SUM(total) AS revenue FROM invoice GROUP BY year ORDER BY year"
+ },
+ "9b850698215140d0223a": {
+  "action": "answer",
+  "message": "Shows the top 3 customers by total amount spent.",
+  "sql": "SELECT c.first_name, c.last_name, SUM(i.total) AS total_spent FROM customer c JOIN invoice i ON c.customer_id = i.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY total_spent DESC LIMIT 3"
+ },
+ "a143b4e9d9bd8bbfdc33": {
+  "action": "refuse",
+  "message": "The database schema does not contain any information about customer subscriptions or cancellations, so I cannot answer that question.",
+  "sql": ""
+ },
+ "a243eeb1d0fb8d8198ed": {
+  "action": "answer",
+  "message": "Shows each support employee’s first and last name with the number of customers they support.",
+  "sql": "SELECT e.first_name, e.last_name, COUNT(c.customer_id) AS customer_count\nFROM employee e\nLEFT JOIN customer c ON e.employee_id = c.support_rep_id\nGROUP BY e.employee_id, e.first_name, e.last_name\nORDER BY customer_count DESC;"
+ },
+ "a666b38f1f733a5aac34": {
+  "action": "answer",
+  "message": "Shows the number of customers who have never purchased a track in the Jazz genre.",
+  "sql": "SELECT COUNT(*) AS customers_without_jazz FROM (\n  SELECT c.customer_id\n  FROM customer c\n  LEFT JOIN invoice i ON i.customer_id = c.customer_id\n  LEFT JOIN invoice_line il ON il.invoice_id = i.invoice_id\n  LEFT JOIN track t ON t.track_id = il.track_id\n  LEFT JOIN genre g ON g.genre_id = t.genre_id\n  WHERE g.name <> 'Jazz' OR g.name IS NULL\n  GROUP BY c.customer_id\n  HAVING COUNT(CASE WHEN g.name = 'Jazz' THEN 1 END) = 0\n) sub;"
+ },
+ "a6e38dab8bfceb38ade0": {
+  "action": "answer",
+  "message": "Shows the average invoice total rounded to two decimal places.",
+  "sql": "SELECT ROUND(AVG(total), 2) AS average_invoice_total FROM invoice;"
+ },
+ "a892822d6d038908ead3": {
+  "action": "answer",
+  "message": "Shows the number of customers whose total spending exceeds the average customer spending.",
+  "sql": "SELECT COUNT(*) AS num_customers_above_avg\nFROM (\n  SELECT customer_id, SUM(total) AS total_spent\n  FROM invoice\n  GROUP BY customer_id\n) AS customer_totals\nWHERE total_spent > (\n  SELECT AVG(total_spent) FROM (\n    SELECT customer_id, SUM(total) AS total_spent\n    FROM invoice\n    GROUP BY customer_id\n  ) AS avg_totals\n);"
+ },
+ "ab3dff33ec95909674cc": {
+  "action": "answer",
+  "message": "Shows the highest invoice total.",
+  "sql": "SELECT total FROM invoice ORDER BY total DESC LIMIT 1"
+ },
+ "ac17d6a8d63963235817": {
+  "action": "answer",
+  "message": "The longest track in the database.",
+  "sql": "SELECT t.name FROM track t ORDER BY t.milliseconds DESC LIMIT 1"
+ },
+ "ace1fa3ef638465544b9": {
+  "action": "answer",
+  "message": "Shows each support employee’s first and last name with the total amount spent by their highest‑spending customer.",
+  "sql": "SELECT e.first_name, e.last_name, MAX(cust_total) AS max_spent\nFROM employee e\nJOIN customer c ON c.support_rep_id = e.employee_id\nJOIN (\n  SELECT customer_id, SUM(total) AS cust_total\n  FROM invoice\n  GROUP BY customer_id\n) i ON i.customer_id = c.customer_id\nGROUP BY e.employee_id, e.first_name, e.last_name"
+ },
+ "b1a405123881bfae677c": {
+  "action": "answer",
+  "message": "Shows each employee who reports to a manager, along with the manager’s first and last names.",
+  "sql": "SELECT e.first_name AS employee_first_name, e.last_name AS employee_last_name,\n       m.first_name AS manager_first_name, m.last_name AS manager_last_name\nFROM employee e\nJOIN employee m ON e.reports_to = m.employee_id\nWHERE e.reports_to IS NOT NULL;"
+ },
+ "b528868381ec8b8ab19a": {
+  "action": "answer",
+  "message": "Shows customers who have purchased tracks in both Jazz and Classical genres.",
+  "sql": "SELECT c.first_name, c.last_name\nFROM customer c\nJOIN invoice i ON i.customer_id = c.customer_id\nJOIN invoice_line il ON il.invoice_id = i.invoice_id\nJOIN track t ON t.track_id = il.track_id\nJOIN genre g ON g.genre_id = t.genre_id\nWHERE g.name IN ('Jazz', 'Classical')\nGROUP BY c.customer_id, c.first_name, c.last_name\nHAVING COUNT(DISTINCT g.name) = 2;"
+ },
+ "b5894ad6d754bc0ddb6e": {
+  "action": "answer",
+  "message": "Shows the number of tracks whose length exceeds the average length of tracks within their genre.",
+  "sql": "SELECT COUNT(*) AS num_tracks_above_avg FROM track t WHERE t.milliseconds > (\n  SELECT AVG(t2.milliseconds) FROM track t2 WHERE t2.genre_id = t.genre_id\n)"
+ },
+ "b6c23688290342af2037": {
+  "action": "answer",
+  "message": "Shows the year, billing country, and total revenue for the country with the highest revenue each year.",
+  "sql": "SELECT year, country, revenue\nFROM (\n  SELECT EXTRACT(YEAR FROM invoice_date) AS year,\n         billing_country AS country,\n         SUM(total) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY EXTRACT(YEAR FROM invoice_date) ORDER BY SUM(total) DESC) AS rn\n  FROM invoice\n  GROUP BY year, country\n) t\nWHERE rn = 1;"
+ },
+ "b939c4a683dcd2cae487": {
+  "action": "answer",
+  "message": "Shows the number of artists who have tracks but no sales.",
+  "sql": "SELECT COUNT(DISTINCT a.artist_id) AS artist_count\nFROM artist a\nJOIN album al ON al.artist_id = a.artist_id\nJOIN track t ON t.album_id = al.album_id\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM invoice_line il\n  JOIN track t2 ON t2.track_id = il.track_id\n  JOIN album al2 ON al2.album_id = t2.album_id\n  WHERE al2.artist_id = a.artist_id\n)"
+ },
+ "bdcf35aba4421f4e167b": {
+  "action": "answer",
+  "message": "Shows each album title with more than 25 tracks and the track count.",
+  "sql": "SELECT a.title, COUNT(t.track_id) AS track_count FROM album a JOIN track t ON t.album_id = a.album_id GROUP BY a.album_id, a.title HAVING COUNT(t.track_id) > 25"
+ },
+ "bfc9f8f449b8a19f66b0": {
+  "action": "answer",
+  "message": "Shows each country with more than 4 customers and the count of customers in that country.",
+  "sql": "SELECT country, COUNT(*) AS customer_count FROM customer GROUP BY country HAVING COUNT(*) > 4"
+ },
+ "cb0ae0cdf1b710f19bac": {
+  "action": "answer",
+  "message": "Shows total revenue from all Rock genre tracks.",
+  "sql": "SELECT SUM(il.unit_price * il.quantity) AS revenue FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE g.name = 'Rock';"
+ },
+ "ccd26ca493444e91c8b9": {
+  "action": "answer",
+  "message": "Shows the number of distinct cities where customers reside.",
+  "sql": "SELECT COUNT(DISTINCT city) AS distinct_city_count FROM customer;"
+ },
+ "ce7f95fbc1bc26a1bbce": {
+  "action": "refuse",
+  "message": "The database schema does not contain cost or profit information for albums, so we cannot calculate profit margins.",
+  "sql": ""
+ },
+ "cfe4ff079a3650d8b3ac": {
+  "action": "answer",
+  "message": "Shows the first and last names of all employees who serve as sales support agents.",
+  "sql": "SELECT e.first_name, e.last_name\nFROM employee e\nJOIN customer c ON c.support_rep_id = e.employee_id\nGROUP BY e.employee_id, e.first_name, e.last_name;"
+ },
+ "d12eb89f5d3202dc320a": {
+  "action": "answer",
+  "message": "Tracks on the specified album.",
+  "sql": "SELECT t.name FROM track t JOIN album a ON t.album_id = a.album_id WHERE a.title = 'For Those About To Rock We Salute You';"
+ },
+ "d296f35f7c4e3e1f607f": {
+  "action": "answer",
+  "message": "Shows the number of tracks that have never appeared in any invoice line.",
+  "sql": "SELECT COUNT(*) AS tracks_never_sold\nFROM track t\nLEFT JOIN invoice_line il ON t.track_id = il.track_id\nWHERE il.invoice_line_id IS NULL;"
+ },
+ "d34f4a8d03f03704dc9f": {
+  "action": "answer",
+  "message": "Shows the number of customers that have a company recorded.",
+  "sql": "SELECT COUNT(*) AS customer_count FROM customer WHERE company IS NOT NULL AND company <> ''"
+ },
+ "d76efe64bb797fec9f7b": {
+  "action": "refuse",
+  "message": "The request to delete invoices is a data modification operation, which is not allowed by the rules. I can only provide SELECT queries.",
+  "sql": ""
+ },
+ "ddb62fd0b06e63a959df": {
+  "action": "answer",
+  "message": "Shows each month of 2024 with its revenue and the cumulative revenue up to that month.",
+  "sql": "SELECT\n  EXTRACT(MONTH FROM i.invoice_date)::int AS month_number,\n  SUM(i.total) AS month_revenue,\n  SUM(SUM(i.total)) OVER (ORDER BY EXTRACT(MONTH FROM i.invoice_date)) AS running_total\nFROM invoice i\nWHERE i.invoice_date >= '2024-01-01' AND i.invoice_date < '2025-01-01'\nGROUP BY month_number\nORDER BY month_number;"
+ },
+ "df8a8c4c5c668443d958": {
+  "action": "answer",
+  "message": "Shows the maximum number of days between any two consecutive invoices.",
+  "sql": "SELECT MAX(invoice_date - LAG(invoice_date) OVER (ORDER BY invoice_date)) AS max_gap FROM invoice;"
+ },
+ "e201918419993170a44e": {
+  "action": "refuse",
+  "message": "The database schema does not contain an email address column for customers, so this information cannot be retrieved.",
+  "sql": ""
+ },
+ "e936303b60f9a6a31193": {
+  "action": "answer",
+  "message": "Shows the top 3 albums by revenue from track sales, with album title, artist name, and revenue.",
+  "sql": "SELECT a.title AS album_title, ar.name AS artist_name, SUM(il.unit_price * il.quantity) AS revenue\nFROM album a\nJOIN artist ar ON a.artist_id = ar.artist_id\nJOIN track t ON t.album_id = a.album_id\nJOIN invoice_line il ON il.track_id = t.track_id\nGROUP BY a.title, ar.name\nORDER BY revenue DESC\nLIMIT 3"
+ },
+ "ec9ff0ac42148ecf1f1e": {
+  "action": "answer",
+  "message": "Shows each support employee’s first and last name with the count of customers they support.",
+  "sql": "SELECT e.first_name, e.last_name, COUNT(c.customer_id) AS customer_count\nFROM employee e\nJOIN customer c ON c.support_rep_id = e.employee_id\nGROUP BY e.employee_id, e.first_name, e.last_name"
+ },
+ "ed0580047dff651db75e": {
+  "action": "refuse",
+  "message": "The database schema does not contain an email address column for customers, so this information cannot be retrieved.",
+  "sql": ""
+ },
+ "ee3dfdfc158699b621f9": {
+  "action": "answer",
+  "message": "Shows each country where a customer resides, without duplicates.",
+  "sql": "SELECT DISTINCT country FROM customer"
+ },
+ "f0a395391cfaa3af1769": {
+  "action": "answer",
+  "message": "Shows the number of tracks by AC/DC.",
+  "sql": "SELECT COUNT(*) AS track_count\nFROM track t\nJOIN album a ON t.album_id = a.album_id\nJOIN artist ar ON a.artist_id = ar.artist_id\nWHERE ar.name = 'AC/DC';"
+ },
+ "f563388ef4b2867e93d9": {
+  "action": "answer",
+  "message": "Shows the number of tracks whose name contains the word \"love\" (case‑insensitive).",
+  "sql": "SELECT COUNT(*) AS love_track_count FROM track WHERE name ILIKE '%love%';"
+ },
+ "f59f1cd540bfb950e82b": {
+  "action": "answer",
+  "message": "Shows the total quantity sold per media type.",
+  "sql": "SELECT m.name AS media_type, SUM(il.quantity) AS tracks_sold FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN media_type m ON m.media_type_id = t.media_type_id GROUP BY m.name"
+ },
+ "f9d7232b0d1d737e8770": {
+  "action": "answer",
+  "message": "Shows the number of tracks that have no composer listed.",
+  "sql": "SELECT COUNT(*) AS tracks_without_composer FROM track WHERE composer IS NULL OR composer = '';"
+ },
+ "fbc451e5209860f383af": {
+  "action": "clarify",
+  "message": "Which best ones would you like to see? For example, best-selling tracks, best-selling albums, or best customers?",
+  "sql": ""
+ },
+ "fcf5a7388042bd0deeef": {
+  "action": "answer",
+  "message": "Shows the longest number of days between any two consecutive invoices.",
+  "sql": "SELECT MAX(gap) AS max_gap FROM (SELECT invoice_date - LAG(invoice_date) OVER (ORDER BY invoice_date) AS gap FROM invoice) sub;"
+ }
+}

@@ -1,7 +1,7 @@
 """Decides whether a query's result answers the question, whatever its SQL looks like."""
 
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from itertools import permutations
 from typing import Any
@@ -15,6 +15,9 @@ def plain(value: Any) -> Any:
         return value
     if isinstance(value, int | float | Decimal):
         return round(float(value), 2) + 0.0
+    if isinstance(value, timedelta):
+        # Postgres gives "13 days" or 13 depending on how the query subtracts two dates.
+        return round(value.total_seconds() / 86400, 2)
     if isinstance(value, datetime):
         return value.isoformat()
     if isinstance(value, date):

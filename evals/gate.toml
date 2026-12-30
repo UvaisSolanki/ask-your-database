@@ -1,0 +1,4 @@
+# The build fails if a score drops below these. Each leaves room for about two more wrong answers
+# than when it was set, because one question can flip when answers are recorded again.
+dev = 0.92
+held_out = 0.83
