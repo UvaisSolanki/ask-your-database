@@ -1,0 +1,32 @@
+# Public demo: docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
+# Only Caddy is reachable from outside. It also gets the HTTPS certificate.
+x-service: &service
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${SITE:?set SITE to the public hostname} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+    depends_on:
+      app: { condition: service_healthy }
+  app:
+    <<: *service
+    ports: !reset []
+    # Caddy is the only thing that can connect, so its X-Forwarded-For can be trusted. Without this
+    # every visitor would share one rate limit.
+    environment:
+      FORWARDED_ALLOW_IPS: "*"
+      AI_API_KEY: ${AI_API_KEY:?set AI_API_KEY}
+  db:
+    <<: *service
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD}
+
+volumes:
+  caddy:
